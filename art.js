@@ -53,6 +53,8 @@ const ART={
  pup:[70,70,35,35,1,'<circle class="k" r="22"/>'],
  edge:[1400,300,0,60,1,'<path class="l" fill="#b98a5e" d="M-40 0H1440V52H-40Z"/><path fill="#96693f" d="M-40 58H1440V400H-40Z"/><path class="l n" d="M-40 52H1440"/>'],
  finger:[140,130,70,65,1,'<circle class="l w" r="50"/><path class="k" d="M-9 6V-22C-9-34 9-34 9-22V0L24 5C31 8 31 14 29 21L24 34H-3L-22 12C-26 4-17 0-9 6Z"/>'],
+ letgo:[470,150,160,75,1,'<path class="l b" d="M-130-58H280V58H-130Z"/><path class="l n" d="M10-22V22H32M76-22H52V22H76M52 0H72M92-22H124M108-22V22M192-14C182-28 158-24 158 0C158 26 190 26 192 4H178"/><ellipse class="l n" cx="228" rx="14" ry="22"/>'],
+ slash:[150,150,75,75,1,'<path d="M-42 42L42-42" stroke="#e8553f" stroke-width="18" stroke-linecap="round"/>'],
  shard0:[70,70,35,35,1,'<path class="l r" d="M-18-14L16-18L8 18Z"/>']
 };
 const FLAT={room:1,desk:1,caught:1};

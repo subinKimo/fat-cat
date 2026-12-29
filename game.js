@@ -10,7 +10,8 @@ const LV=()=>RULE.lv[S.k],warnFor=()=>LV().warn+Math.min(.18,Math.max(0,miss-2)*
 const rnd=(a,b)=>a+Math.random()*(b-a);
 /* phones get a finger picture instead of the remote's OK */
 const TOUCH=!/web0?os|smart-?tv|tizen/i.test(navigator.userAgent)&&matchMedia('(pointer: coarse)').matches,OKN=TOUCH?'finger':'ok';
-const CUT={c1:1.7,c2:2.1,c3:3,c4:2.3};
+const CUT={c1:1.7,c2:2.1,c3:3,c4:2.3,how:6.5};let told=false; /* the two pictures that explain the game, shown once */
+function ready(){go('play');S.arm=0;S.x=FOE[0].start;S.boss='back';S.bt=rnd(...LV().work)+.5}
 let S,held=false,last=0,T=0,ac=null,noise;
 function reset(intro,k){k=k||0;S={mode:intro?'cover':'play',k,t:0,x:FOE[k].start,v:0,tapT:0,ow:0,flat:false,arm:0,boss:'back',bt:rnd(...RULE.lv[k].work)+.5,pose:0,seen:0,vy:0,cy:0,rot:0,bits:[],type:0,scr:0}}
 /* sound: everything is made by code */
@@ -21,7 +22,7 @@ const F2=()=>FOE[S.k].r+22;
 const go=(m)=>{S.mode=m;S.t=0;if(m==='caught')miss++;if(m==='fall')miss=0};
 function press(){audio();if(held)return;held=true;
  if(S.mode==='cover'){go('c1');held=false;hiss(260,.9,.16);return}
- if(CUT[S.mode]){if(S.t>.25||S.mode!=='c1'){go('play');held=false}return}
+ if(CUT[S.mode]){if(S.mode==='how'){if(S.t>.6)ready()}else if(S.t>.25||S.mode!=='c1'){if(told)ready();else{told=true;go('how')}}held=false;return}
  if((S.mode==='won'&&S.t>2.2)||(S.mode==='caught'&&S.t>1)){S.mode==='won'?reset(true):reset(false,S.k);held=false;return}
  if(S.mode==='play'&&S.k===2&&S.tapT<=0){if(S.boss==='look'){go('caught');tone(300,70,.6,.2,'sawtooth');return}S.tapT=.3;S.ow=.4;S.goal=(S.goal===undefined?S.x:S.goal)-RULE.tap;hiss(900,.07,.25);tone(1500,1900,.07,.08,'square',.05)}}
 const release=()=>{held=false};
@@ -34,7 +35,8 @@ function step(dt){S.t+=dt;const m=S.mode;
   if(m==='c3'&&S.t>1.3&&!S.eye){S.eye=1;tone(180,240,.18,.16)}
   if(m==='c3'&&S.t>1.9&&S.eye===1){S.eye=2;tone(240,150,.3,.12)}
   if(m==='c4'){S.arm=Math.min(.93,Math.max(0,(S.t-.35)/1.7));S.scr-=dt;if(S.scr<0&&S.t>.35){S.scr=.28;tone(110+S.t*30,90,.12,.14)}}
-  if(S.t>CUT[m]){const n={c1:'c2',c2:'c3',c3:'c4',c4:'play'}[m];go(n);if(n==='c2'){hiss(180,.3,.5);tone(90,45,.3,.3);tone(260,520,.12,.12,'square',.35);tone(420,240,.25,.1,'square',.5)}if(n==='c4')tone(120,70,.4,.2);if(n==='play'){S.arm=0;held=false}}}
+  if(m==='how'){S.arm=.95;S.x=FOE[0].start-45+45*Math.cos(S.t*2)}
+  if(S.t>CUT[m]){let n={c1:'c2',c2:'c3',c3:'c4',c4:'how',how:'play'}[m];if(n==='how'){if(told)n='play';told=true}go(n);if(n==='c2'){hiss(180,.3,.5);tone(90,45,.3,.3);tone(260,520,.12,.12,'square',.35);tone(420,240,.25,.1,'square',.5)}if(n==='c4')tone(120,70,.4,.2);if(n==='play'){ready();held=false}}}
  else if(m==='taunt'&&S.t>1.5)go('play');
  else if(m==='play'){
   const push=S.k<2&&held;if(S.k===2){S.tapT-=dt;S.ow-=dt;S.arm=S.tapT>0?Math.sin(S.tapT/.3*Math.PI):0;if(S.goal!==undefined)S.x+=(S.goal-S.x)*Math.min(1,dt*16)}else S.arm+=((push?1:0)-S.arm)*Math.min(1,dt*18);
@@ -68,7 +70,13 @@ function draw(){const m=S.mode,t=S.t,br=1+Math.sin(T*2.4)*.012;
  if(m==='c2'){const s=t<.3?(1-t/.3)*16:0;cut('#f2c230',1.55*(t<.12?1.12:1),100+Math.sin(t*90)*s,295+Math.cos(t*70)*s,()=>{put('edge',90,860);put('sleep',548,582,{px:800,py:860,sy:br});put('cup2',S.x,644,{px:S.x+105,py:860,rot:.05+Math.sin(T*16)*.05});if(t>.3){const p=pop(t-.3);put('bub',S.x+10,390,{px:S.x+310,py:630,sx:p,sy:p})}});return}
  if(m==='c3'){cut('#e8553f',1.55,0,0,()=>{const n=t>1.3?'faceB':'faceA';put(n,90,20,{px:620,py:700,sy:t>1.3?1:br});if(t>1.3){const e=Math.min(1,Math.max(0,(t-1.9)/.25));put('pup',90+1.18*(640-52*e),20+1.18*374)}});return}
  if(m==='c4'){cut('#3d6fc4',1.55,60,290,()=>{put('edge',50,860);put('cup3',S.x,644,{px:S.x+105,py:860,rot:Math.sin(T*34)*.025});put('drop',S.x-14,600);put('drop',S.x+216,586);put('sit',425,216,{px:810,py:860,sy:br});put('mad',515,216);reach()});return}
+ if(m==='how'){half(0,'#8fc7b5',()=>{put('back',1190,240);put('edge',200,860);put('cup3',S.x,644,{px:S.x+22,py:860,rot:-.04+Math.sin(T*26)*.02});put('sit',425,216,{px:810,py:860,sy:br});reach()});
+  half(960,'#f2c230',()=>{put('look',1190,240);put('what',805,140);put('edge',200,860);put('cup1',FOE[0].start,644);put('loaf2',534,216,{px:810,py:860,sy:br});put('note',610,230+Math.sin(T*4)*8)});
+  g.fillStyle='#17130f';g.fillRect(953,0,14,1080);
+  const b=1.3+.05*Math.sin(T*5);sign('hold',400,b);sign('letgo',1360,1.3);put('slash',1360-1.3*70,170,{px:1360-1.3*70,py:170,sx:1.2,sy:1.2});return}
  scene(m)}
+function half(x,bg,fn){g.save();g.beginPath();g.rect(x,0,960,1080);g.clip();g.fillStyle=bg;g.fillRect(x,0,960,1080);g.fillStyle='#96693f';g.fillRect(x,860,960,220);g.translate(x,0);g.scale(.7,.7);g.translate(-222,183);fn();g.restore()}
+function sign(n,x,z){put(n,x,170,{px:x,py:170,sx:1.3,sy:1.3});put(OKN,x-1.3*70,170,{px:x-1.3*70,py:170,sx:z,sy:z})}
 function reach(){if(S.arm<=.05)return;/* the paw keeps its size, only the arm gets longer */
  const F=FOE[S.k],f=IMG.arm[Math.floor(T*3.2)%IMG.arm.length],end=690,hand=end-S.arm*(end-(S.x+F.r)),y=F.y;g.drawImage(f,0,0,80,110,hand-20,y-24,80,110);const L=end-hand-30;if(L>0)g.drawImage(f,80,0,320,110,hand+60,y-24,L,110)}
 function scene(m){const br=1+Math.sin(T*2.4)*.012;
