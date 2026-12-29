@@ -55,9 +55,15 @@ const ART={
  finger:[140,130,70,65,1,'<circle class="l w" r="50"/><path class="k" d="M-9 6V-22C-9-34 9-34 9-22V0L24 5C31 8 31 14 29 21L24 34H-3L-22 12C-26 4-17 0-9 6Z"/>'],
  letgo:[470,150,160,75,1,'<path class="l b" d="M-130-58H280V58H-130Z"/><path class="l n" d="M10-22V22H32M76-22H52V22H76M52 0H72M92-22H124M108-22V22M192-14C182-28 158-24 158 0C158 26 190 26 192 4H178"/><ellipse class="l n" cx="228" rx="14" ry="22"/>'],
  slash:[150,150,75,75,1,'<path d="M-42 42L42-42" stroke="#e8553f" stroke-width="18" stroke-linecap="round"/>'],
+ chair:[460,340,-1236,-690,1,'<path class="l n" d="M1466 900V970M1366 1000Q1466 930 1566 1000"/><path class="l" fill="#3d6fc4" d="M1300 720H1632Q1650 720 1648 740L1638 890Q1636 908 1618 908H1314Q1296 908 1294 890L1284 740Q1282 720 1300 720Z"/>'],
+ start:[470,150,160,75,1,'<path class="l" fill="#f2c230" d="M-130-58H280V58H-130Z"/><path class="l n" d="M36-14C28-28 6-24 10-10C14 2 36-2 38 11C38 27 14 27 8 14M54-22H88M71-22V22M100 22L117-22L134 22M107 7H127M150 22V-22C186-22 186 2 150 2L182 22M194-22H228M211-22V22"/>'],
  shard0:[70,70,35,35,1,'<path class="l r" d="M-18-14L16-18L8 18Z"/>']
 };
 const FLAT={room:1,desk:1,caught:1};
 function bake(name,seed){const[w,h,ox,oy,s,d]=ART[name];
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><style>${CSS}</style><defs><filter id="c" filterUnits="userSpaceOnUse" x="0" y="0" width="${w}" height="${h}"><feTurbulence type="fractalNoise" baseFrequency=".018" numOctaves="2" seed="4" result="a"/><feDisplacementMap in="SourceGraphic" in2="a" scale="13" result="w"/><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="2" seed="${seed}" result="g"/><feDisplacementMap in="w" in2="g" scale="6"/></filter></defs><g filter="url(#c)"><g transform="translate(${ox} ${oy}) scale(${s})">${d}</g></g></svg>`;
  return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,0,0);ok(c)};i.onerror=()=>no(new Error('art '+name));i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+
+/* upright phones: the same room, but its pieces are placed one by one */
+{const r=ART.room[5],i=r.indexOf('<path class="l" fill="#2f4a86"'),j=r.indexOf('<path class="l" fill="#b98a5e" d="M590'),k=r.indexOf('<path class="l" fill="#dfe9ee"');
+ ART.win=[440,400,-60,-50,1,r.slice(i,j)];ART.shelf=[480,220,-560,-100,1,r.slice(j,k)];ART.mon=[740,560,-1120,-380,1,r.slice(k)]}
