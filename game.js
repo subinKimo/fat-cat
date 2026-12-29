@@ -77,7 +77,7 @@ function scene(m){const br=1+Math.sin(T*2.4)*.012;
  const bx=1190,by=240;
  if(S.boss==='warn')put('back',bx,by,{px:bx+276,py:860,rot:Math.sin(T*30)*.012});
  else put(S.boss,bx,by,{px:bx+276,py:900,sy:S.boss==='back'?1:pop(S.boss==='look'?.2-Math.min(.2,.2):S.t)});
- if(S.boss==='look'||S.boss==='warn')put('what',bx+30,by+(S.boss==='warn'?40:10));
+ if(S.boss==='look'||S.boss==='warn')put('what',805,S.boss==='warn'?165:140);
  put('desk',0,0);
  if(S.k<1)put('pencil',1066,382);if(S.k<2)put('cactus',190,260);
  const foe=()=>{const F=FOE[S.k],mid=S.x+F.c,shake=m==='taunt'?Math.sin(T*16)*.05:0;
