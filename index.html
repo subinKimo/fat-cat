@@ -32,7 +32,7 @@ let cur=null,tvBox=false;
    a part chosen from the small pictures is only for practice: it never touches the run that is waiting.
    where she is and how long it took is written down all the time, so putting the phone away wins nothing and costs nothing.
    FORM = a number made out of the rules (build.mjs). a run from before a change of the rules is quietly forgotten ---------- */
-const DAY='wasntme-day',DAYBEST='wasntme-day-best',FORM='1.6c17a1c2',me=Math.random().toString(36).slice(2)+performance.now().toString(36);
+const DAY='wasntme-day',DAYBEST='wasntme-day-best',FORM='1.19877a9c',me=Math.random().toString(36).slice(2)+performance.now().toString(36);
 /* own = the tab that plays this run. two tabs can never go on with the same one */
 let run=null,wait=null,marked=false,beat=0,result=null;
 const num=(x,m)=>typeof x==='number'&&x>=0&&x<(m||1e7),three=(a,m)=>Array.isArray(a)&&a.length===3&&a.every(x=>num(x,m));
@@ -100,9 +100,10 @@ H.buzz=p=>{try{if(!H.mute&&navigator.vibrate&&(!navigator.userActivation||naviga
    REST = a remote that repeats has been silent for so long: the finger is gone, and its "up" was lost ---------- */
 const REST=.8,AGAIN=.6;
 let down=false,downT=-9,lastD=-9,sawUp=false,stale=false,fid=null,rep=false,mute=false,gone=-1;
-H.both=()=>H.TV&&TVHOLD>0;H.isDown=()=>down;
+/* a computer with a big screen looks like a television, but its mouse and its keys always say "up": there, letting go is letting go */
+H.both=()=>tvBox&&TVHOLD>0;H.isDown=()=>down;
 /* the button is really being held. a remote that never says "up" is not believed */
-H.heldIn=()=>down&&(!H.TV||sawUp);
+H.heldIn=()=>down&&(!tvBox||sawUp);
 function btnDown(){const n=H.now();if(stale&&H.TV&&n-lastD<.12){lastD=n;return}stale=false;if(down&&(n-lastD<.12||sawUp&&!rep&&!mute&&n-lastD<AGAIN)){lastD=n;return}lastD=n;down=true;downT=n;gone=-1;H.audio();
  if(cur.holding())cur.hold(H.both()?!cur.on():true);else cur.press()}
 function btnUp(){const n=H.now();if(!down){/* it was only late: a long press ends now */if(gone>=0&&H.both()&&cur.on()&&n-gone>TVHOLD)cur.hold(false);gone=-1;return}
@@ -117,7 +118,7 @@ function rewind(){if(cur&&!H.paused&&!away&&cur.rewind)cur.rewind()}
 function pause(q){H.paused=q;H.PS=1;release();if(q)keep();last=performance.now();if(H.ac)q?H.ac.suspend():H.ac.resume().catch(()=>{});if(!q)rewind();ui()}
 /* from the small pictures: practice */
 H.start=i=>{H.audio();run=null;H.enter(i,'start')};
-function ui(){const c=cur.cover();seen=performance.now();place();bp.hidden=c||H.paused;bh.hidden=!H.paused;pick.forEach((b,i)=>b.hidden=!c||H.paused||!!cur.plain||i===3&&!wait);bs.setAttribute('aria-pressed',H.mute);bs.setAttribute('aria-label',H.mute?'Sound is off':'Sound is on');if(H.onui)H.onui();H.redraw()}H.ui=ui;
+function ui(){const c=cur.cover();if(c)seen=performance.now();place();bp.hidden=c||H.paused;bh.hidden=!H.paused;pick.forEach((b,i)=>b.hidden=!c||H.paused||!!cur.plain||i===3&&!wait);bs.setAttribute('aria-pressed',H.mute);bs.setAttribute('aria-label',H.mute?'Sound is off':'Sound is on');if(H.onui)H.onui();H.redraw()}H.ui=ui;
 bp.onclick=()=>{pause(true);bp.blur()};bh.onclick=()=>{pause(false);H.enter(0,'cover');bh.blur()};
 bs.onclick=()=>{H.mute=!H.mute;store.set('wasntme-mute',H.mute?'1':'0');H.audio();if(H.out)H.out.gain.value=H.mute?0:.9;if(!H.mute&&!H.paused)H.tone(900,1300,.09,.08,'sine');ui();bs.blur()};
 pick.forEach((b,i)=>b.onclick=()=>{b.blur();if(i===3)H.newDay();else H.start(i)});
@@ -180,8 +181,10 @@ H.ease=k=>1-Math.pow(1-k,H.dd*60);
 /* a computer with the first picture open and nobody touching it: after 10 s the picture stands still and costs nothing. a move of the mouse, a press or a key wakes it */
 const NAP=10000;let seen=0;const nap=()=>!hand&&!tvBox&&!!cur&&cur.cover()&&performance.now()-seen>NAP;H.nap=nap;
 const wake=()=>{const n=nap();seen=performance.now();if(n)H.redraw()};for(const n of['pointermove','pointerdown','keydown','focus'])addEventListener(n,wake,true);
+/* the same computer in the middle of a part: nobody touched anything for 45 s, so she was left alone. that is a stop, and a stop draws nothing */
+const LEFT=45000,left=()=>!hand&&!tvBox&&!!cur&&!cur.cover()&&performance.now()-seen>LEFT;
 const still=()=>H.paused||away||nap();
-function loop(now){frame=0;const real=Math.max(0,(now-last)/1000)||0,dt=Math.min(.05,real);last=Math.max(last,now);if(H.stop)return;if(!still())H.tick(dt,real);
+function loop(now){frame=0;const real=Math.max(0,(now-last)/1000)||0,dt=Math.min(.05,real);last=Math.max(last,now);if(H.stop)return;if(!still()&&left())pause(true);if(!still())H.tick(dt,real);
  if(dirty||!still()&&now>=due-3){dirty=false;const p=pace();due=due+p>now?due+p:now+p;if(due>now+p)due=now+p;H.draw()}
  if(!still()||dirty)frame=requestAnimationFrame(loop)}
 /* something changed: paint soon. it also starts the clock again after a stop */
@@ -1697,7 +1700,8 @@ function proud(p){const s=Math.sin(p),st=k=>Math.max(0,k*s)*40;at(0,-424,0,1,1,(
 /* ---------- rules of the walk: every number of how hard it is lives here. no drawing, no sound in this file ---------- */
 const RULE={
  up:1750,down:2300,jump:907,jump2:860,       /* one jump is 235 high, the second adds 211 */
- early:.17,late:.12,                          /* pressed a little before landing, or a little after touching: still counts */
+ early:.22,late:.12,                          /* pressed a little before landing, or a little after touching: still counts */
+ front:.08,tail:.15,                          /* ran into it: so long until it counts, so what is seen and what happens are the same moment. only brushed it on the way down behind it: a little longer */
  half:58,                                     /* how much of her can bump into things: much less than the drawing */
  hits:3,clean:5,                              /* bumps until the vacuum has her; clean ones in a row to shake it off by one step */
  back:250,stun:.55,ready:1.3,                 /* bump: how far back, how long she stands there, time she always gets before the same thing comes again */
@@ -1710,7 +1714,7 @@ const RULE={
  /* the finger on the road is down while the thing is so many seconds away: [from, to], and for the second jump. measured, not guessed: pressed anywhere in there she gets over it. measure again after changing up, down, jump, the boxes or the speeds */
  show:{puddle:[.62,.34],pigeon:[.62,.36],cuke:[.62,.34],tangs:[.58,.37],hole:[.58,.4],bag:[1,.84,.55,.37],dogs:[.93,.76,.43,.25],kid:[1.05,.89,.55,.39],melon:[1.08,.92,.56,.4],pit:[.91,.73,.4,.22],birds:[.92,.75,.38,.21]},
  /* later than this no jump helps any more. measured too. a pause does not save her then */
- last:{puddle:.15,pigeon:.15,cuke:.19,bag:.43,dogs:.49,kid:.49,melon:.57,tangs:.27,hole:.31,pit:.61,birds:.65},
+ last:{puddle:.19,pigeon:.16,cuke:.2,bag:.43,dogs:.49,kid:.49,melon:.52,tangs:.29,hole:.31,pit:.61,birds:.65},
  lift:.6,                                     /* came in with the button down: seconds until she walks by herself. 0 = she waits until it is let go. nothing can happen to her meanwhile */
  close:505,                                   /* nothing ever comes nearer faster than this, so everything is seen 1.2 s before */
  kind:[3,.05,.8,.09,.3],                      /* lost 3 times at the same thing: each time 5% slower and smaller (at least 80%), signs .09 s longer (at most .3) */
@@ -1720,7 +1724,8 @@ const RULE={
   hose:{zone:[430,250],hit:[-125,45],near:120},cat:{zone:[470,240]},
   /* the market. broom: sweeps to the left, she goes along with the leaves. smell: the fish pulls her back, every press is one step away from it */
   /* easy = so much smaller while the finger is there to show it (the first one, and after three misses) */
-  melon:{box:[[0,110,259]],two:1,go:1,k:.03,easy:.92},tangs:{box:[[0,131,62]],go:1,k:.08,easy:.92},
+  /* round, like the picture: nothing in the empty corners */
+  melon:{box:[[0,110,150],[0,84,215],[0,44,259]],two:1,go:1,k:.03,easy:.92},tangs:{box:[[0,131,62]],go:1,k:.08,easy:.92},
   broom:{zone:[430,250],hit:[-300,-50],near:120,back:320},smell:{zone:[300,300]},
   /* on the wall (high). gap = how wide the hole is. up, down = the way onto it and off it, by itself: how long, seconds */
   up:{climb:[600,1.35]},hole:{gap:452,high:1,easy:.86},pit:{gap:690,two:1,high:1},wash:{zone:[430,420],hit:[-150,330],near:120,high:1},birds:{box:[[0,234,72]],two:1,go:1,high:1},down:{climb:[430,.85]}},
@@ -1756,7 +1761,8 @@ class Walk{
  say(e,f){this.ev.push([e,f])}
  get foe(){return this.foes[this.i]}
  kindOf(f){return Math.max(0,f.lost-RULE.kind[0]+1)}
- size(f){return f.s*(f.d.easy&&(f.first||f.show)?f.d.easy:1)*Math.max(RULE.kind[2],1-RULE.kind[1]*this.kindOf(f))}
+ /* the pictures never grow, so what bumps must not grow either. a hole is drawn as big as it is */
+ size(f){return(f.d.gap||f.d.zone?f.s:Math.min(1,f.s))*(f.d.easy&&(f.first||f.show)?f.d.easy:1)*Math.max(RULE.kind[2],1-RULE.kind[1]*this.kindOf(f))}
  speed(f){return f?f.v*Math.max(RULE.kind[2],1-RULE.kind[1]*this.kindOf(f)):RULE.way[RULE.way.length-1].v}
  warn(f){return f.part.warn+Math.min(RULE.kind[4],RULE.kind[3]*this.kindOf(f))}
  fx(f){return f.x+f.k*(f.x-this.x)}
@@ -1825,9 +1831,9 @@ class Walk{
   this.v+=(to-this.v)*Math.min(1,dt*(this.v<to?6:8));this.x+=this.v*dt;
   /* a hole. her feet are over nothing for a moment before she notices */
   if(f&&f.d.gap){const w=f.d.gap/2*this.size(f);if(this.y<=0&&Math.abs(this.x-f.x)<w-18){f.touch+=dt;if(f.touch>RULE.late){this.bump(f);return}}else f.touch=0;if(this.x>f.x+w-18)this.pass(f)}
-  else if(f&&!f.d.zone&&!f.d.climb){const s=this.size(f),fx=this.fx(f);let on=false,end=0;for(const[bx,w,top]of f.d.box){end=Math.max(end,bx+w*s);if(Math.abs(this.x-fx-bx*s)<w*s+RULE.half*s&&this.y<top*(f.d.two?.5+.5*Math.min(1,s):s))on=true}
+  else if(f&&!f.d.zone&&!f.d.climb){const s=this.size(f),fx=this.fx(f);let on=false,end=0,behind=true;for(const[bx,w,top]of f.d.box){end=Math.max(end,bx+w*s);if(Math.abs(this.x-fx-bx*s)<w*s+RULE.half*s&&this.y<top*(f.d.two?.5+.5*Math.min(1,s):s)){on=true;if(this.x<fx+bx*s+w*s*.5)behind=false}}
    /* pressed a moment too late: she is on her way up already, let it be */
-   if(on){f.touch+=dt;if(f.touch>RULE.late&&!(this.vy>0&&this.jumps===1&&this.air<.1&&!f.d.two))this.bump(f)}else f.touch=0;
+   if(on){f.touch+=dt;if(f.touch>(behind?RULE.tail:RULE.front)&&!(this.vy>0&&this.jumps===1&&this.air<.14&&!f.d.two))this.bump(f)}else f.touch=0;
    if(this.state==='walk'&&!f.done&&this.x>fx+end+RULE.half*s)this.pass(f)}}
  /* the fish. she gets slower and slower, and right in front of it she stops. from there only by presses */
  smell(f,dt){const q=RULE.smell,a=Math.min(1,Math.max(0,(this.x-f.x+f.d.zone[0])/f.d.zone[0]));let v=this.x<f.x?this.speed(f)*(1-a)*(1-a*.4)+24:-q.pull;const x=this.x;
@@ -2643,7 +2649,7 @@ kit.side=(o,lw,t,bf)=>same(()=>sideCat(o),lw,t,bf);
 /* only waiting for a press: painted less often */
 kit.tale={...tale,draw:(n,s,lw,t,bf)=>same(()=>tale.draw(n,s),lw,t,bf)};
 const calm8=()=>S.mode==='patrol'&&S.t>THUD+1.6||S.mode==='face'&&S.t>1.5;
-return{kit,fit,tick,draw,press,skip,loops,calm:calm8,flow:()=>S.mode==='ride'||S.mode==='intro',cover:()=>false,
+return{kit,fit,tick,draw,press,skip,loops,calm:calm8,/* a jump is judged by the eye: on a computer too it is painted 60 times */flow:()=>S.mode==='ride'||S.mode==='intro'||S.mode==='play'||S.mode==='duel',cover:()=>false,
  holding:()=>S.mode==='play'&&!!G.zone&&G.zone.type!=='smell'&&G.state==='walk'||S.mode==='duel'&&B.risky,on:()=>S.mode==='duel'?B.on:!!(G&&G.go),hold:q=>{if(S&&S.mode==='duel')B.duck(q,HUB.both());else if(G)G.walk(q)},place,
  rewind:()=>{if(!S)return;if(S.mode==='duel'){B.rewind();hearB()}else if(S.mode==='play'){const d=G.rewind();if(d>0)V.back=(V.back||0)+d;V.sig='';hear()}},
  enter:()=>{um='';T=T||.01;reset()},save,load,icon,fits:o=>MODES.includes(o.S.mode)&&Number.isInteger(o.G.i)&&o.G.i>=0&&o.G.i<=layWay().length,get S(){return S},get G(){return G},get V(){return V},get TE(){return TE},get B(){return B},RULE,Walk,Bout,time:()=>G.t}
@@ -3258,7 +3264,7 @@ class Nap{
   if(this.sw==='ready'){if(this.on){if(!(this.hush>0))this.d+=R.v[this.ear]*dt;if(this.d>b[1]+R.over*(1+this.kind)){this.say('deepin');this.startle()}}
    /* let go. while she is stirring the hand only waits */
    else if(this.d>0&&(this.nap==='deep'||this.nap==='shut')){const good=this.d>=b[0]-.02;this.dirt=good?1:this.d>R.some?.35:0;this.got=good;this.sw='out';this.swT=0;this.d0=this.d;this.say(good?'good':'bit')}}
-  else if(this.sw==='out'){this.d=this.d0*Math.max(0,1-this.swT/R.out);if(this.swT>=R.out){const e=this.ear;this.clean[e]+=this.got?.25:this.dirt?R.bit:0;if(this.got)this.swab++;this.d=0;this.sw='new';this.swT=0;if(this.clean[e]>=.99){this.clean[e]=1;this.swab=0;if(e===1){this.finish();return}this.swT=-.55;this.say('ear')}}}
+  else if(this.sw==='out'){this.d=this.d0*Math.max(0,1-this.swT/R.out);if(this.swT>=R.out){const e=this.ear;this.clean[e]+=this.got?.25:this.dirt?R.bit:0;if(this.got)this.swab++;this.d=0;this.sw='new';this.swT=0;/* no crumb left to see = done. .95 looks just like 1 */if(this.clean[e]>=.88){this.clean[e]=1;this.swab=0;if(e===1){this.finish();return}this.swT=-.55;this.say('ear')}}}
   else if(this.swT>=R.fresh){this.sw='ready';this.swT=0;this.dirt=0}}
 }
 /* the numbers of how hard it is are in lap_rule.js. here: screen, sound, buttons, pictures */
