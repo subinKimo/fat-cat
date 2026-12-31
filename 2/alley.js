@@ -95,7 +95,7 @@ function place2(a,b,x,d,top,bot){g.fillStyle=three(SKY,'#f4e6c4',DUSK,d);g.fillR
  for(let i=Math.floor(a/210)-1;i<b/210+1;i++){if(hash(i,81)>.35)continue;at(i*210+60*hash(i,82),-WH+100+Math.round((hash(i,83)+1)*2.4)*52,0,1,1,()=>L('M0 0h80v34h-80Z',null,{w:.6,c:BRICK3}))}
  g.fillStyle=ROAD;g.fillRect(a-50,-62,b-a+100,bot+120);ink(wavy(-62,28,a,b))}
 /* home. (0,0) = the edge of the door she comes out of. open 0..1 */
-function homeBack(){F('M-640 -62V-560H330V-62Z',WALL);L('M330 -62V-560');L('M-700 -540L-160 -850L400 -540Z',DEEP);F('M-170 -62V-430H70V-62Z','#fff6cf');L('M70 -62V-430H-170');L('M150 -400H270V-270H150ZM210 -400V-270M150 -335H270','#fff6cf',{w:.8})}
+function homeBack(){F('M-640 -62V-560H330V-62Z',WALL);L('M-640 -62V-560M330 -62V-560');L('M-700 -540L-160 -850L400 -540Z',DEEP);F('M-170 -62V-430H70V-62Z','#fff6cf');L('M70 -62V-430H-170');L('M150 -400H270V-270H150ZM210 -400V-270M150 -335H270','#fff6cf',{w:.8})}
 function homeDoor(){L('M-172 -58L-176 -432L0 -456V-34Z',DEEP);L('M-140 -92V-240L-36 -248V-82ZM-140 -290V-392L-36 -406V-296Z',null,{w:.75});O(-22,-236,10,YEL)}
 
 /* ---------- the last walk: from the front, chest out ---------- */
