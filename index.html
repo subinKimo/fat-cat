@@ -32,7 +32,7 @@ let cur=null,tvBox=false;
    a part chosen from the small pictures is only for practice: it never touches the run that is waiting.
    where she is and how long it took is written down all the time, so putting the phone away wins nothing and costs nothing.
    FORM = a number made out of the rules (build.mjs). a run from before a change of the rules is quietly forgotten ---------- */
-const DAY='wasntme-day',DAYBEST='wasntme-day-best',FORM='1.19877a9c',me=Math.random().toString(36).slice(2)+performance.now().toString(36);
+const DAY='wasntme-day',DAYBEST='wasntme-day-best',FORM='1.d20ba84d',me=Math.random().toString(36).slice(2)+performance.now().toString(36);
 /* own = the tab that plays this run. two tabs can never go on with the same one */
 let run=null,wait=null,marked=false,beat=0,result=null;
 const num=(x,m)=>typeof x==='number'&&x>=0&&x<(m||1e7),three=(a,m)=>Array.isArray(a)&&a.length===3&&a.every(x=>num(x,m));
@@ -614,7 +614,7 @@ const RULE={rim:120,end:1400,sit:30,speed:64,roll:128,back:52,grace:.1,
  keep:.5,
  /* cactus: speed of her push, seconds between jumps, duck = the sign before a jump (never under least), time in the air, far = first jump, more with each one that landed, at most. lean = this much more when she leans on it.
     calm = the sign is so much longer after each time lost. stun = it stands still after a tap, tap = how far that tap moves it, nudge = any other tap, wild = for so long after it no tap can stop anything, but only when that tap came less than `mash` seconds after another one (blind tapping is no answer, one early tap is forgiven), numb = she cannot push after a hit, tiptoe while the human looks: [seconds, distance, pause] */
- cactus:{speed:88,wait:[.45,.95],duck:.385,least:.35,time:.36,far:[135,70,275],lean:1.6,calm:.08,stun:.55,tap:12,nudge:6,wild:.24,mash:.34,numb:.3,tiptoe:[.26,11,.34]},
+ cactus:{speed:88,wait:[.45,.95],duck:.585,least:.55,time:.36,far:[100,45,200],lean:1.6,calm:.08,stun:.55,tap:12,nudge:6,wild:.24,mash:.34,numb:.3,tiptoe:[.26,11,.34]},
  /* bowl: hits = when in the wave the fish hits the glass, thump = how far each time (half while the human looks: she can do nothing then), lick = seconds she has to lick, a press makes it so much shorter, but never under least. back = one shower (the first one half). help: after every shower the finger may be this much later, at most so much. roll = its eyes roll so long before the water comes */
  bowl:{hits:[1.05,2.1],thump:26,help:[.1,.3],lick:1.2,mash:.12,least:.6,back:400,roll:.34},
  /* key: how fast it comes, seconds between the lights, led = how long it blinks (never under least), calm = so much longer after each time lost, sit = she is on it, slip = it gets out, horns = so many and the street is awake, jolt = the first one makes it jump this far */
